@@ -59,7 +59,7 @@ test('from the start of 1 July 2027, Eastern, the site shows $349 and no foundin
     assert.doesNotMatch(pricing, /priceValidUntil/);
     assert.match(pricing, /"price":"349\.00"/);
     assert.doesNotMatch(text(subscribe), /keeps the founding price/);
-    // No $349 checkout link is set yet, so Subscribe falls back to the Let's chat form.
+    // No $349 checkout link is set yet, so Subscribe falls back to the demo request form.
     if (!/data-checkout-link/.test(subscribe)) assert.match(subscribe, /href="\/demo\/\?topic=pricing#chat" class="btn btn-primary"/);
   } finally {
     fs.rmSync(b.output, { recursive: true, force: true });

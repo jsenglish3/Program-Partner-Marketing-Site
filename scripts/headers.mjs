@@ -10,7 +10,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 // Where the pages load things from: HeyCatch analytics (esm.sh, in.heycatch.ai), the Cloudflare Web Analytics beacon,
-// the optional Turnstile check on the Let's chat form, and the app, which receives the form.
+// the optional Turnstile check on the demo request form, and the app, which receives the form.
 const csp = (scriptHashes) => [
   "default-src 'self'",
   `script-src 'self' ${scriptHashes.map((h) => `'${h}'`).join(' ')} https://esm.sh https://static.cloudflareinsights.com https://challenges.cloudflare.com`.replace(/\s+/g, ' '),

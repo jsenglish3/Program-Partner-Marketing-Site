@@ -58,7 +58,8 @@ analytics.init({
   },
 });
 
-// site.js announces a Let's chat message the app accepted: the site's one conversion.
+// site.js announces a demo request the app accepted: the site's one conversion. The event keeps its
+// first name (chat_request_sent) so HeyCatch's counts run on unbroken.
 document.addEventListener('pp:chat-sent', () => analytics.trackEvent('chat_request_sent'));
 </script>
 {#- Structured data, one graph for every page: the company, the site, the app, this page and its breadcrumb trail

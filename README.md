@@ -131,12 +131,12 @@ myprogrampartner.com is served by a Cloudflare Worker that serves the built site
 
 ## Demo school instead of a trial
 
-There is no free trial (owner decision, 24 November 2026). "Explore the demo school" on the school price card and the subscribe page links to the app's own `/demo` page, where a visitor asks for access and gets a link by email once it's approved by hand. The site's Let's chat form still never gives demo access.
+There is no free trial (owner decision, 24 November 2026). "Explore the demo school" on the school price card and the subscribe page links to the app's own `/demo` page, where a visitor asks for access and gets a link by email once it's approved by hand. The site's own demo request form (`/demo/`) is a demo request too (owner, 5 December 2026): it waits in the app's Console → Demo for the same approval, and a demo is 7 days of Program Partner and 7 days of Woodshed All-Access.
 
 ## Settings in `src/_data/site.json`
 
-- `bookingUrl` — the public booking page. While empty, "Schedule a demo" scrolls to the Let's chat form instead.
-- `chatEndpoint` — where the Let's chat form posts (the app's `/api/public/demo-access-request`). Despite the path, the app treats it as a contact form: it saves the visitor as a prospect and emails support@ their message. It never gives demo access (24 October 2026). Empty means preview mode: the form goes straight to the thank-you page. The app accepts only the fields in its `demoAccessRequestSchema` (`src/lib/demo-access.ts` in programhq-fmms) and only from https://myprogrampartner.com and https://www.myprogrampartner.com, so the form can't be tested from a preview address. If you change the form's fields or role list, change the app's schema to match.
+- `bookingUrl` — the public booking page. While empty, "Request a demo" scrolls to the demo request form instead.
+- `chatEndpoint` — where the demo request form posts (the app's `/api/public/demo-access-request`). The app records a demo request waiting for approval in Console → Demo, saves the visitor as a prospect and emails support@ the request with an approval link (5 December 2026; from 24 October to then it was only a message and never a demo request). Approving it sends the Program Partner demo link, good for 7 days from approval. Woodshed's 7 days are given separately; the approval email to support@ says so. Empty means preview mode: the form goes straight to the thank-you page. The app accepts only the fields in its `demoAccessRequestSchema` (`src/lib/demo-access.ts` in programhq-fmms) and only from https://myprogrampartner.com and https://www.myprogrampartner.com, so the form can't be tested from a preview address. If you change the form's fields or role list, change the app's schema to match.
 - `turnstileSiteKey` — optional Cloudflare Turnstile widget on the form. The app doesn't check Turnstile yet, so the token isn't sent; leave this empty until it does.
 - `cloudflareAnalyticsToken` — optional Cloudflare Web Analytics beacon.
 
@@ -155,7 +155,7 @@ Content lives in `content/` JSON files, with thin Eleventy data loaders in `src/
 The price is $299 a year per program (the founding price) for programs that subscribe by June 30, 2027, kept every year they renew, then $349 a year. The words are in `content/copy/pricing.json` and `content/copy/subscribe.json` (both in the content editor). What the editor must not change lives in `src/_data/pricing.js`:
 
 - `founding` switches from the founding to the standard wording at the start of July 1, 2027, Eastern time (`2027-07-01T04:00:00Z`). The site only changes when it's rebuilt, so `deploy.yml` also runs on a schedule at 04:05 UTC on July 1. GitHub turns scheduled workflows off in a public repository after 60 days without a commit, so check the pricing page that morning and run the deploy by hand if it didn't run.
-- `checkout.founding` and `checkout.standard` are Stripe Payment Links on the Program Partner, LLC account. An empty link sends Subscribe to the Let's chat form with Pricing checked. The $349 link isn't set yet.
+- `checkout.founding` and `checkout.standard` are Stripe Payment Links on the Program Partner, LLC account. An empty link sends Subscribe to the demo request form with Pricing checked. The $349 link isn't set yet.
 - Private studios have their own plan and their own deadline, under `studio`. The founding price is $19 a month or $190 a year for studios that subscribe by December 31, 2026; from January 1, 2027 it's $24 a month or $240 a year.
   - `studio.founding` switches at the start of January 1, 2027, Eastern time (`2027-01-01T05:00:00Z`), and `deploy.yml` also runs at 05:05 UTC on January 1.
   - Between January 1 and June 30, 2027 the Pricing page shows schools' founding price and studios' standard price, with the hero's `subhead_school_founding`.

@@ -931,6 +931,36 @@
                   "required": false
                 },
                 {
+                  "name": "includes_days",
+                  "label": "What's included: length tag",
+                  "widget": "string",
+                  "required": false
+                },
+                {
+                  "name": "includes_pp_name",
+                  "label": "What's included: Program Partner name",
+                  "widget": "string",
+                  "required": false
+                },
+                {
+                  "name": "includes_pp_body",
+                  "label": "What's included: Program Partner text",
+                  "widget": "string",
+                  "required": false
+                },
+                {
+                  "name": "includes_ws_name",
+                  "label": "What's included: Woodshed name",
+                  "widget": "string",
+                  "required": false
+                },
+                {
+                  "name": "includes_ws_body",
+                  "label": "What's included: Woodshed text",
+                  "widget": "string",
+                  "required": false
+                },
+                {
                   "name": "text_003",
                   "label": "Paragraph 2",
                   "widget": "string",
@@ -3663,7 +3693,7 @@
                 },
                 {
                   "name": "secondary",
-                  "label": "Schedule a demo button",
+                  "label": "Request a demo button",
                   "widget": "string",
                   "required": false
                 }
@@ -6163,13 +6193,13 @@
             },
             {
               "name": "ctaPrimary",
-              "label": "Cta Primary",
+              "label": "Request a demo button (every page)",
               "required": false,
               "widget": "string"
             },
             {
               "name": "ctaSecondary",
-              "label": "Cta Secondary",
+              "label": "Demo request form heading",
               "required": false,
               "widget": "string"
             }

@@ -1,5 +1,6 @@
-{#- The Let's chat form (/demo/), kept as its own partial so another page can reuse it. It posts to site.chatEndpoint, which saves the visitor in
-    Console → Prospects and emails support@ (it never gives demo access). Field names and role values must match the
+{#- The demo request form (/demo/), kept as its own partial so another page can reuse it. It posts to site.chatEndpoint, which (since
+    5 December 2026) records a demo request waiting for approval in Console → Demo, saves the visitor in Console → Prospects and
+    emails support@. Nothing is given until the request is approved by hand. Field names and role values must match the
     app's demoAccessRequestSchema (programhq-fmms, src/lib/demo-access.ts); topics go as helpWith labels, 60 characters
     at most each. The including page may set chatForm = { heading, intro, submit, topic, kind }: topic is a box ticked
     when the page loads, and kind is told to analytics as which form sent (no form contents). -#}

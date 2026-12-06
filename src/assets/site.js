@@ -112,7 +112,7 @@
     }), { threshold: [0, 0.9] }).observe(el);
   });
 
-  /* Let's chat form */
+  /* Demo request form */
   const form = document.querySelector("[data-chat-form]");
   if (form) {
     const endpoint = form.dataset.endpoint || "";

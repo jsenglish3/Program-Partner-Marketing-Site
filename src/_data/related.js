@@ -36,7 +36,7 @@ const pages = {
   '/changelog/': { name: "What's new", blurb: 'Dated changes to Program Partner, newest first.' },
   '/woodshed/': { name: 'Woodshed', blurb: 'Free practice for band, orchestra and choir students. No sign-in, no download.' },
   '/about/': { name: 'About', blurb: 'Built by a band director who runs his own program on it.' },
-  '/demo/': { name: 'Schedule a demo', blurb: 'A walkthrough of the demo school, built around your own questions.' },
+  '/demo/': { name: 'Request a demo', blurb: '7 days of Program Partner and 7 days of Woodshed, to explore on your own time.' },
   '/blog/': { name: 'Blog' },
 };
 
