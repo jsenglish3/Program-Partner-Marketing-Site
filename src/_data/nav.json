@@ -30,6 +30,6 @@
     { "key": "about", "name": "About", "href": "/about/" },
     { "key": "pricing", "name": "Pricing", "href": "/pricing/" },
     { "key": "contact", "name": "Contact", "href": "/contact/" },
-    { "key": "demo", "name": "Schedule a demo", "href": "/demo/" }
+    { "key": "demo", "name": "Request a demo", "href": "/demo/" }
   ]
 }

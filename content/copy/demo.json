@@ -1,9 +1,14 @@
 {
   "introduction": {
-    "text_001": "See Program Partner with your program in mind.",
-    "text_002": "A demo is a walkthrough of Program Partner we do together, using the demo school and your own questions.",
+    "text_001": "Request a demo of Program Partner and Woodshed.",
+    "text_002": "You get 7 days with each, to explore on your own time. We're an email away if you have questions.",
+    "includes_days": "7 days",
+    "includes_pp_name": "Program Partner",
+    "includes_pp_body": "The demo school, with every section to try as a director, a parent and a student.",
+    "includes_ws_name": "Woodshed",
+    "includes_ws_body": "All-Access, the director tools: build exercises, print worksheets and host class games.",
     "text_003": "Opens our booking page. You'll pick a time that works for you.",
-    "text_004": "Tell us about your program below and we'll reply within one business day with times.",
+    "text_004": "We approve each request ourselves, usually within one business day, and email you your demo. Your 7 days start the day it's approved.",
     "text_005": "Rather write first? Use the form, or email",
     "text_006": "Prefer email? Write to",
     "text_007": "Tell us a little about your program. Fields marked \"required\" must be filled in.",
@@ -25,13 +30,13 @@
     "text_023": "What kind of program?",
     "text_024": "(required; choose all that apply)",
     "text_025": "About how many students?",
-    "text_026": "What would you like help with?",
+    "text_026": "What would you like to see?",
     "text_027": "(choose any)",
     "text_028": "What do you use now?",
     "text_029": "For example: spreadsheets, paper forms, an app, or a mix.",
     "text_030": "Anything else we should know?",
     "text_031": "Website",
-    "text_033": "Send",
-    "text_034": "We use this only to reply to you. We never sell it or share it for marketing."
+    "text_033": "Request my demo",
+    "text_034": "We use this only to set up your demo and reply to you. We never sell it or share it for marketing."
   }
 }

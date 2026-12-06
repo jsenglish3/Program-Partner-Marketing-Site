@@ -242,6 +242,11 @@ button { font: inherit; }
 .check-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; flex: 1 1 560px; min-width: 0; }
 .check-grid li { display: flex; gap: 14px; align-items: flex-start; padding: 22px 22px 24px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; font-size: 17px; line-height: 1.55; text-wrap: pretty; }
 .check-grid .tick { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; }
+/* Demo page: what a demo includes, one small card per product */
+.demo-includes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.demo-includes li { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; font-size: 16px; line-height: 1.55; text-wrap: pretty; }
+.demo-includes-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 18px; }
+.demo-includes-head strong { font-weight: 600; }
 /* Theatre page: Thespian Points, short titled notes in a grid */
 .points-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px 40px; }
 .points-grid li { display: flex; flex-direction: column; gap: 8px; padding-top: 18px; border-top: 1px solid var(--border); }

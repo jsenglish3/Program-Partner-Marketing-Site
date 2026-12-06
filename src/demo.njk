@@ -1,26 +1,33 @@
 ---
 layout: layouts/base.njk
 current: demo
-title: Schedule a demo
+title: Request a demo
 permalink: /demo/
-description: "Ask for a demo of Program Partner. Tell us about your program and we'll reply within one business day."
+description: "Request a demo: 7 days in the Program Partner demo school and 7 days of Woodshed All-Access. We approve each request within one business day."
 ---
+{%- set d = copy["demo"].introduction -%}
 <div style="padding:clamp(48px,7vw,96px) 0 var(--section-y)">
 <div class="wrap" style="display:flex;flex-wrap:wrap;gap:clamp(40px,6vw,80px);align-items:flex-start">
 <div class="stack" style="flex:1 1 320px;max-width:420px;gap:20px">
-<h1 style="font-size:clamp(40px,5vw,60px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance">{{ copy["demo"].introduction.text_001 | safe }}</h1>
-<p class="body-lg muted">{{ copy["demo"].introduction.text_002 | safe }}</p>
+<h1 style="font-size:clamp(40px,5vw,60px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance">{{ d.text_001 | safe }}</h1>
+<p class="body-lg muted">{{ d.text_002 | safe }}</p>
+{#- What a demo includes: both products, 7 days each (owner, 5 December 2026). -#}
+<ul class="demo-includes">
+{%- for item in [[d.includes_pp_name, d.includes_pp_body], [d.includes_ws_name, d.includes_ws_body]] %}
+<li><p class="demo-includes-head"><strong>{{ item[0] | safe }}</strong><span class="pill pill-accent">{{ d.includes_days | safe }}</span></p><p>{{ item[1] | safe }}</p></li>
+{%- endfor %}
+</ul>
 <div class="stack" style="gap:12px;align-items:flex-start">
 {#- Setting bookingUrl or turnstileSiteKey in site.json changes what the Privacy Policy (section 12) must say: update it in the same change. -#}
 {%- if site.bookingUrl %}
 <a href="{{ site.bookingUrl }}" class="btn btn-primary">{{ site.ctaPrimary }}</a>
-<p style="font-size:15px" class="muted">{{ copy["demo"].introduction.text_003 | safe }}</p>
+<p style="font-size:15px" class="muted">{{ d.text_003 | safe }}</p>
 {%- else %}
 <a href="#chat" class="btn btn-primary">{{ site.ctaPrimary }}</a>
-<p style="font-size:15px" class="muted">{{ copy["demo"].introduction.text_004 | safe }}</p>
+<p style="font-size:15px" class="muted">{{ d.text_004 | safe }}</p>
 {%- endif %}
 </div>
-<p class="muted" style="font-size:16px;line-height:1.6;padding-top:12px;border-top:1px solid var(--border)">{% if site.bookingUrl %}{{ copy["demo"].introduction.text_005 | safe }}{% else %}{{ copy["demo"].introduction.text_006 | safe }}{% endif %} <a href="mailto:{{ site.supportEmail }}">{{ site.supportEmail }}</a>.</p>
+<p class="muted" style="font-size:16px;line-height:1.6;padding-top:12px;border-top:1px solid var(--border)">{% if site.bookingUrl %}{{ d.text_005 | safe }}{% else %}{{ d.text_006 | safe }}{% endif %} <a href="mailto:{{ site.supportEmail }}">{{ site.supportEmail }}</a>.</p>
 </div>
 
 {% include "partials/chat-form.njk" %}

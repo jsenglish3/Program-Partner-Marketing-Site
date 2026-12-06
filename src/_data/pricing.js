@@ -32,7 +32,7 @@ export default {
   foundingEnds: FOUNDING_ENDS,
   founding: now < Date.parse(FOUNDING_ENDS),
   // Stripe Payment Links on the Program Partner, LLC account. An empty link
-  // sends Subscribe to the Let's chat form with Pricing checked instead.
+  // sends Subscribe to the demo request form with Pricing checked instead.
   checkout: {
     founding: 'https://buy.stripe.com/3cI9AS74J3FS2bh1Dw2sM02',
     standard: '',
@@ -42,12 +42,12 @@ export default {
   // GMEA districts: Honor Band only, $199 a year per district for every honor
   // band event it runs (owner decision, 25 November 2026). No founding price and
   // no checkout link yet: a district is set up by hand, so its buttons lead to
-  // the demo and Let's chat. The words live in content/copy/honorband.json and
+  // the demo and the demo request form. The words live in content/copy/honorband.json and
   // content/copy/pricing.json.
   district: { amount: '199.00' },
   foundingLastDay: '2027-06-30',
   // The studio plan: its own deadline, and its Payment Links, monthly and
-  // yearly. An empty link falls back to the Let's chat form.
+  // yearly. An empty link falls back to the demo request form.
   studio: {
     foundingEnds: STUDIO_FOUNDING_ENDS,
     founding: now < Date.parse(STUDIO_FOUNDING_ENDS),
