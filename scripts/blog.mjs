@@ -1,32 +1,15 @@
-// The blog: articles written and published in HeyCatch, read at build time and turned into /blog/ and
-// /blog/<slug> (README: "Blog"). Follows HeyCatch's blog guide, https://heycatch.ai/blog-agents.md.
-//
-// The key is HeyCatch's read-only blog key (hck_lv_…), from the HEYCATCH_API_KEY environment variable (a GitHub
-// Actions secret for the deploy), sent only as the `key` query parameter and never in a header. It is not the
-// hck_pk_… analytics key in base.njk.
-//
-// The blog can never fail a build. With no key the blog is empty. If HeyCatch can't be reached, or answers with
-// anything unexpected, the build uses the last good copy in .cache/heycatch/blog.json when there is one (the deploy
-// keeps that folder between runs) and otherwise builds an empty blog. A rate-limited call waits as long as it is
-// told (up to MAX_RETRY_WAIT_MS) and tries once more, never in a loop.
-import crypto from 'node:crypto';
+// The blog: the articles in content/blog/, one JSON file each, turned into /blog/ and /blog/<slug> (README: "Blog").
+// They were written in HeyCatch and kept here when that subscription ended (December 2026). Nothing is fetched.
 import fs from 'node:fs';
 import path from 'node:path';
 import xss from 'xss';
 
-export const HEYCATCH_API_BASE = 'https://api.heycatch.ai/v1';
-export const BLOG_CACHE_FILE = path.join('.cache', 'heycatch', 'blog.json');
-const PAGE_SIZE = 50;
-const MAX_PAGES = 100;
-const REQUEST_TIMEOUT_MS = 10_000;
-const MAX_RETRY_WAIT_MS = 10_000;
+export const BLOG_FOLDER = path.join('content', 'blog');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const RTL = new Set(['ar', 'he', 'fa', 'ur']);
 
-export const EMPTY_BLOG = Object.freeze({ articles: [], version: 'empty', source: 'empty' });
-
 // ---- Article HTML ----------------------------------------------------------------------------------------------
-// content_html is someone else's HTML, so only the elements and attributes below survive. Scripts, styles, frames,
+// Articles come from outside tools, so only the elements and attributes below survive. Scripts, styles, frames,
 // forms, event handlers, inline styles, classes and javascript: addresses do not.
 const HEADING = ['id'];
 const ALLOWED = {
@@ -116,7 +99,7 @@ export function languageAttributes(language, siteLanguage = 'en') {
   return RTL.has(primary) ? { lang, dir: 'rtl' } : { lang };
 }
 
-// JSON-LD for a <script>: HeyCatch's object as sent; with no url of its own it gets the page's canonical address.
+// JSON-LD for a <script>: the article's own object; with no url of its own it gets the page's canonical address.
 // "<" is written as < so nothing in an article can close the script element.
 export function jsonLdScript(jsonLd, canonicalUrl) {
   if (!isRecord(jsonLd) || !Object.keys(jsonLd).length) return '';
@@ -143,122 +126,27 @@ function toSummary(raw) {
     publishedLabel: dateLabel(published),
     readTime: Number.isFinite(readTime) && readTime > 0 ? Math.round(readTime) : null,
     language: text(raw.language),
-    stamp: text(raw.updated_at) || updated,
   };
 }
 
-// What the live site was built from: changes when an article is published, edited or removed.
-export function blogVersion(summaries) {
-  if (!summaries.length) return 'empty';
-  const lines = summaries.map((a) => [a.slug, a.title, a.published, a.stamp, a.readTime].join('\u0001'));
-  return crypto.createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 16);
-}
-
-// ---- HeyCatch --------------------------------------------------------------------------------------------------
-function client({ apiKey, fetch: doFetch = fetch, sleep, baseUrl = HEYCATCH_API_BASE }) {
-  const wait = sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
-  async function once(pathname, query) {
-    const url = new URL(baseUrl + pathname);
-    url.searchParams.set('key', apiKey);
-    for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
-    try {
-      const res = await doFetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-      if (!res.ok) return { ok: false, status: res.status, retryAfterMs: Number(res.headers.get('retry-after')) * 1000 };
-      return { ok: true, body: await res.json() };
-    } catch {
-      return { ok: false, status: null };
-    }
-  }
-  return async function get(pathname, query = {}) {
-    const first = await once(pathname, query);
-    if (first.ok || first.status !== 429) return first;
-    if (!Number.isFinite(first.retryAfterMs) || first.retryAfterMs > MAX_RETRY_WAIT_MS) return first;
-    await wait(Math.max(0, first.retryAfterMs));
-    return once(pathname, query);
-  };
-}
-
-// Every published article's list entry: { ok: true, summaries } or { ok: false }. A revoked key or deleted project
-// (403) is an empty blog, not a failure.
-export async function fetchArticleList(options) {
-  const get = client(options);
-  const summaries = [];
-  for (let page = 0; page < MAX_PAGES; page += 1) {
-    const res = await get('/articles', { limit: String(PAGE_SIZE), offset: String(page * PAGE_SIZE) });
-    if (!res.ok) return res.status === 403 ? { ok: true, summaries: [] } : { ok: false, status: res.status };
-    if (!isRecord(res.body) || !Array.isArray(res.body.articles)) return { ok: false, status: null };
-    for (const raw of res.body.articles) {
-      const summary = toSummary(raw);
-      if (summary && !summaries.some((s) => s.slug === summary.slug)) summaries.push(summary);
-    }
-    const total = Number(res.body.total);
-    if (!res.body.articles.length || !Number.isFinite(total) || (page + 1) * PAGE_SIZE >= total) break;
-  }
-  return { ok: true, summaries };
-}
-
-async function fetchBlog(options, siteUrl) {
-  const list = await fetchArticleList(options);
-  if (!list.ok) return null;
-  const get = client(options);
-  const articles = [];
-  for (const summary of list.summaries) {
-    const res = await get(`/articles/${encodeURIComponent(summary.slug)}`);
-    // Unpublished between the two calls: leave it out. Anything else wrong: this whole read failed.
-    if (!res.ok && res.status === 404) continue;
-    if (!res.ok || !isRecord(res.body) || !isRecord(res.body.article)) return null;
-    const raw = res.body.article;
-    const { stamp, ...rest } = summary;
-    articles.push({
-      ...rest,
+// ---- The folder ------------------------------------------------------------------------------------------------
+// The blog for this build, newest first. A file that can't be read or is missing its slug, title or text stops the
+// build, so an article is never dropped from the live site by accident.
+export function loadBlog({ siteUrl = 'https://myprogrampartner.com', folder = BLOG_FOLDER } = {}) {
+  const files = fs.existsSync(folder) ? fs.readdirSync(folder).filter((f) => f.endsWith('.json')).sort() : [];
+  const articles = files.map((file) => {
+    const raw = JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8'));
+    const summary = toSummary(raw);
+    if (!summary || !text(raw.content_html).trim()) throw new Error(`[blog] ${file} needs a slug, a title and content_html.`);
+    if (file !== `${summary.slug}.json`) throw new Error(`[blog] ${file} must be named after its slug, ${summary.slug}.json.`);
+    return {
+      ...summary,
       ...languageAttributes(summary.language),
       description: text(raw.meta_description),
-      html: prepareArticleHtml(text(raw.content_html)),
+      html: prepareArticleHtml(raw.content_html),
       jsonLd: jsonLdScript(raw.jsonLd, siteUrl + summary.path),
-    });
-  }
-  return { articles, version: blogVersion(list.summaries), source: 'heycatch' };
-}
-
-// The blog for this build. Never throws.
-export async function loadBlog({
-  apiKey = process.env.HEYCATCH_API_KEY,
-  baseUrl = process.env.HEYCATCH_API_BASE || HEYCATCH_API_BASE,
-  siteUrl = 'https://myprogrampartner.com',
-  cacheFile = BLOG_CACHE_FILE,
-  fetch: doFetch,
-  sleep,
-  log = console.warn,
-} = {}) {
-  const key = String(apiKey || '').trim();
-  if (!key) {
-    log('[blog] HEYCATCH_API_KEY is not set: building with no articles.');
-    return EMPTY_BLOG;
-  }
-  let blog = null;
-  try {
-    blog = await fetchBlog({ apiKey: key, baseUrl, fetch: doFetch, sleep }, siteUrl);
-  } catch {
-    blog = null;
-  }
-  if (blog) {
-    try {
-      fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
-      fs.writeFileSync(cacheFile, JSON.stringify(blog));
-    } catch {
-      // The copy is a convenience; the build goes on without it.
-    }
-    return blog;
-  }
-  try {
-    const kept = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
-    if (Array.isArray(kept.articles)) {
-      log(`[blog] HeyCatch could not be read: building with the last good copy (${kept.articles.length} articles).`);
-      return { ...kept, source: 'cache' };
-    }
-  } catch {
-    // No copy kept.
-  }
-  log('[blog] HeyCatch could not be read and no copy is kept: building with no articles.');
-  return EMPTY_BLOG;
+    };
+  });
+  articles.sort((a, b) => b.published.localeCompare(a.published));
+  return { articles };
 }

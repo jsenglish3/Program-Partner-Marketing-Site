@@ -18,9 +18,11 @@ const pages = [...sitemap.keys()].map((url) => ({ url, path: new URL(url).pathna
 const graph = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => { const j = JSON.parse(m[1]); return j['@graph'] || [j]; });
 // The audit doesn't score the privacy policy and terms, whose descriptions are their own.
 const legal = new Set(['/privacy/', '/terms/']);
+// Blog articles keep the titles and descriptions they were published with, and carry their own BlogPosting (tests/blog.test.mjs).
+const isArticle = (p) => p.path.startsWith('/blog/') && p.path !== '/blog/';
 
 test('every page title is 30 to 60 characters and every description 110 to 160', () => {
-  for (const p of pages) {
+  for (const p of pages.filter((x) => !isArticle(x))) {
     const title = decode(p.html.match(/<title>([\s\S]*?)<\/title>/)[1]);
     assert.ok(title.length >= 30 && title.length <= 60, `${p.path}: title is ${title.length} characters: ${title}`);
     if (legal.has(p.path)) continue;
@@ -53,7 +55,7 @@ test('every page has one graph: the company with its profiles, the site, the app
     assert.ok(org && org.sameAs.length >= 3, p.path);
     assert.ok(nodes.some((n) => n['@type'] === 'SoftwareApplication' && n['@id'].endsWith('/#software')), p.path);
     assert.ok(nodes.some((n) => n['@type'] === 'WebSite'), p.path);
-    const page = nodes.find((n) => /^(WebPage|AboutPage|ContactPage|CollectionPage)$/.test(n['@type']));
+    const page = nodes.find((n) => (isArticle(p) ? /^BlogPosting$/ : /^(WebPage|AboutPage|ContactPage|CollectionPage)$/).test(n['@type']));
     assert.ok(page && page.url === p.url, p.path);
     if (p.path !== '/') {
       const crumbs = nodes.find((n) => n['@type'] === 'BreadcrumbList');
