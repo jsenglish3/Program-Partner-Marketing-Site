@@ -27,7 +27,7 @@ export function render({ site, seo, pricing, copy, audiences, features, changelo
     'Key facts:',
     '',
     `- Price for school programs: ${school} Every feature is included. Billed yearly; schools can pay by purchase order or check.`,
-    `- Price for private studios: ${studio} Every feature is included.`,
+    `- Price for private studios with one teacher: ${studio} Each additional teacher is $5 a month or $50 a year. Every feature is included.`,
     `- Demo school: anyone can explore a demo program on their own. Ask for access at ${site.appUrl}/demo and a link comes by email; or request a demo at ${url}/demo/ for 7 days of Program Partner and 7 days of Woodshed All-Access, approved by hand`,
     "- No payment fees: families pay into the program's own Stripe, Square or PayPal account. Program Partner never holds a program's money and adds nothing on top; the processor's standard rates still apply.",
     '- Parent and student portals cost families nothing.',
