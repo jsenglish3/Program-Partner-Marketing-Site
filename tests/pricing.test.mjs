@@ -75,8 +75,8 @@ test('private studios see their founding plan, $19 a month or $190 a year, until
     assert.match(pricing, /data-price-tier="studio-founding"/);
     assert.match(text(pricing), /\$19 a month or \$190 a year/);
     assert.match(text(pricing), /Subscribe by December 31, 2026 and keep this price/);
-    assert.match(text(pricing), /a private studio that subscribes by December 31, 2026/);
-    assert.match(text(pricing), /A private studio that subscribes by December 31, 2026 pays \$19 a month or \$190 a year on the same terms/);
+    assert.match(text(pricing), /a one-teacher private studio that subscribes by December 31, 2026/);
+    assert.match(text(pricing), /A private studio with one teacher that subscribes by December 31, 2026 pays \$19 a month or \$190 a year on the same terms/);
     assert.match(pricing, /href="\/subscribe\/#studio"/);
     assert.match(pricing, /"price":"299\.00","priceValidUntil":"2027-06-30"/);
     assert.match(pricing, /"price":"19\.00","priceValidUntil":"2026-12-31"[^}]*"billingDuration":"P1M"/);
@@ -113,7 +113,7 @@ test('from the start of 1 January 2027, Eastern, a studio sees $24 a month or $2
     // Studios are on the standard price.
     assert.match(pricing, /data-price-tier="studio-standard"/);
     assert.match(text(pricing), /\$24 a month or \$240 a year/);
-    assert.match(text(pricing), /or \$24 a month for a private studio\. Every feature included\./);
+    assert.match(text(pricing), /or \$24 a month for a one-teacher private studio\. Every feature included\./);
     assert.doesNotMatch(text(pricing), /\$19 a month/);
     assert.doesNotMatch(text(pricing), /December 31, 2026/);
     assert.match(pricing, /"price":"24\.00","availability"/);
@@ -162,4 +162,21 @@ test('no page still says every program is quoted', () => {
 test('the staging review copy never links to live checkout', () => {
   const s = fs.readFileSync('scripts/prepare-staging.mjs', 'utf8');
   assert.match(s, /buy\\\.stripe\\\.com/);
+});
+
+test('every page with the studio price says it is for one teacher, and what each additional teacher costs', () => {
+  for (const now of ['2026-12-28T12:00:00Z', '2027-01-02T12:00:00Z', '2027-07-02T12:00:00Z']) {
+    const b = buildAt(now);
+    try {
+    for (const page of ['pricing', 'subscribe']) {
+      assert.match(text(b.page(page)), /This price is for a studio with one teacher/, `${page} at ${now}`);
+      assert.match(text(b.page(page)), /Each additional teacher is \$5 a month or \$50 a year/, `${page} at ${now}`);
+    }
+    // The checkout links charge for one teacher, so more than one asks first.
+    assert.match(text(b.page('subscribe')), /more than one teacher, email support@myprogrampartner\.com before you check out/);
+    assert.match(text(b.page('studios')), /each additional teacher is \$5 a month or \$50 a year/);
+    } finally {
+      fs.rmSync(b.output, { recursive: true, force: true });
+    }
+  }
 });

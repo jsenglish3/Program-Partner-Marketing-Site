@@ -11,6 +11,9 @@
 // rule), then $24 a month or $240 a year from 1 January 2027. The studio
 // founding price shows until the start of 1 January 2027 in Eastern time, and
 // the deploy workflow also runs at 05:05 UTC on 1 January (00:05 Eastern).
+// That covers one teacher; each additional teacher is $5 a month or $50 a year
+// (owner decision D15, 9 December 2026; said on the site from 28 December), set
+// up by hand, since the checkout links charge for one.
 // Schools stay yearly only, with the 30 June 2027 deadline. The app's copy of
 // these prices is src/lib/billing-pricing.ts in jsenglish3/programhq-fmms;
 // change both together.
